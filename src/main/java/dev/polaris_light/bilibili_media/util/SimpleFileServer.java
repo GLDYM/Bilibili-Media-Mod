@@ -1,13 +1,15 @@
-package com.finkkk.bilibili_media.util;
+package dev.polaris_light.bilibili_media.util;
 
-import com.finkkk.bilibili_media.BiliBiliMedia;
+import dev.polaris_light.bilibili_media.BiliBiliMedia;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLEnvironment;
+
 
 import java.io.File;
 import java.io.IOException;
@@ -22,7 +24,7 @@ import java.util.concurrent.Executors;
 public class SimpleFileServer {
 
     private static final String DOWNLOAD_DIR = BilibiliMediaUtil.getDownloadPath().toString();
-    public static final int PORT = 9095;
+    public static volatile int PORT = 9095;
     private static final int THREAD_POOL_SIZE = 12; // 可根据需要调整线程池大小
 
     public static boolean enableRangeRequests = false; // 断点续传开关(默认关闭)
@@ -31,8 +33,6 @@ public class SimpleFileServer {
     private static String pendingMessage = null;
 
     public static HttpServer startServer() {
-        enableRangeRequests = BiliBiliMedia.config.enableRangeRequests;
-
         int port = PORT;
         int maxTries = 20;
         HttpServer server = null;
@@ -60,7 +60,8 @@ public class SimpleFileServer {
             return null;
         }
 
-        server.createContext("/download", new FileDownloadHandler(enableRangeRequests));
+        PORT = server.getAddress().getPort();
+        server.createContext("/download", new FileDownloadHandler());
         ExecutorService executor = Executors.newFixedThreadPool(THREAD_POOL_SIZE);
         server.setExecutor(executor);
         server.start();
@@ -82,18 +83,18 @@ public class SimpleFileServer {
     public static void flushPendingMessage() {
         if (pendingMessage != null && Minecraft.getInstance().player != null) {
             ChatFormatting color = pendingMessage.contains("失败") ? ChatFormatting.RED : ChatFormatting.GREEN;
-            Minecraft.getInstance().player.displayClientMessage(
-                    Component.literal(pendingMessage).withStyle(color), false
-            );
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null) {
+                player.displayClientMessage(
+                        Component.literal(pendingMessage).withStyle(color), false
+                );
+            }
             pendingMessage = null; // 打印后清空
         }
     }
 
     static class FileDownloadHandler implements HttpHandler {
-        private final boolean enableRangeRequests;
-
-        public FileDownloadHandler(boolean enableRangeRequests) {
-            this.enableRangeRequests = enableRangeRequests;
+        public FileDownloadHandler() {
         }
 
         @Override
@@ -132,7 +133,7 @@ public class SimpleFileServer {
                 exchange.getResponseHeaders().set("Content-Length", String.valueOf(file.length()));
 
                 // 根据开关决定是否处理 Range 请求
-                if (enableRangeRequests) {
+                if (SimpleFileServer.enableRangeRequests) {
                     String rangeHeader = exchange.getRequestHeaders().getFirst("Range");
                     if (rangeHeader != null) {
                         handleRangeRequest(exchange, file, rangeHeader);

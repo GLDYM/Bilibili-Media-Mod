@@ -1,63 +1,18 @@
-# Bilibili-Media-Mod
+# Bilibili Media KOTS
 
-**Bilibili-Media-Mod** 是一款基于 [WaterMedia](https://modrinth.com/mod/watermedia) 的扩展模组，使玩家能够在 Minecraft 游戏内直接加载并播放哔哩哔哩视频。  
+基于 [WaterMedia v3](https://modrinth.com/mod/watermedia) 的 NeoForge 模组，为 WaterMedia v3 提供更方便的哔哩哔哩解析。
 
-相比原版 [BiliBiliMedia](https://modrinth.com/mod/bilibilimedia) 模组，本分支进行了功能增强与优化，提供更好的即用体验。
+## 功能
 
----
+- 解析 Bilibili 普通视频、番剧、直播间和 `b23.tv` 短链接。
+- 可选本地缓存和 HTTP Range 请求；缓存按条目数量清理，支持启动和退出时清理。
+- 提供 Bilibili 扫码登录、本地 Cookie 保存和本地缓存。
 
-##  功能特性
+## 命令
 
--  **即开即用**：内置 **FFmpeg** 与 **BBDown**，无需额外配置或安装。  
--  **缓存自动清理**：新增视频缓存清理功能，默认启用，避免存储空间占用过大。  
--  **完全兼容 WaterMedia**：支持哔哩哔哩视频直链解析与播放。
--  **端口分配**：支持自动分配可用端口，几乎不会因端口占用或双开客户端导致功能失效。 
--  **平台支持**：当前已在 **Windows 系统** 测试通过，其他平台兼容性尚未验证。  
+- `/bilimedia login`：打开扫码登录窗口。
+- `/bilimedia account`：检查本地登录状态。
+- `/bilimedia logout`：清除本地 Cookie。
+- `/bilimedia cache remove <key>`：删除指定缓存映射和文件。
 
----
-
-##  下载与安装
-
-1. 安装 [WaterMedia](https://modrinth.com/mod/watermedia) 模组作为前置模组。  
-2. 将本模组放入 `mods` 文件夹。
-3. 可搭配waterframes模组配合使用。
-4. 启动游戏，即可在 WaterFrames 中直接使用哔哩哔哩视频链接进行播放。  
-
----
-
-##  相关链接
-
-- 原版模组页面：[Modrinth - BiliBiliMedia](https://modrinth.com/mod/bilibilimedia)  
-- 原版源码仓库：[Gitee - bilibiliMediaNeo](https://gitee.com/gly091020/bilibiliMediaNeo)  
-
----
-
-## ⚠ 声明
-
-本项目为 **非官方分支版本**，与原作者无直接关联。  
-其目的是在原版基础上增强功能并提升易用性，本用于 [Naturecraft VR服务器观影功能使用](https://naturecraft.cn)
-
----
-
-##  许可证
-
-本项目遵循原仓库所使用的开源协议。请参考源码库中的 LICENSE 文件。
-
----
-
-##  额外依赖(仅手动构建需要)
-
-由于 GitHub 对文件大小有限制，本仓库不直接包含 `ffmpeg.exe` 与 `BBDown.exe`。
-
-如需手动构建，请用户手动下载后放置到项目内的以下目录：
-
-```bash
-src/main/resources/assets/bilibili_media/ffmpeg/ffmpeg.exe
-src/main/resources/assets/bilibili_media/bbdown/BBDown.exe
-```
-
-FFmpeg 下载地址：https://ffmpeg.org/
-
-BBDown 下载地址：https://github.com/nilaoda/BBDown
-
-Release发布版本的模组无需手动下载依赖，已内置完毕，开箱即用。
+登录 Cookie 保存在用户目录下的 `.bilimedia/cookie.properties`；无法写入该目录时改存到游戏目录。
